@@ -81,6 +81,12 @@ import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.ThrowingSt
 import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.watabou.utils.DeviceCompat;
+import com.shatteredpixel.shatteredpixeldungeon.items.armor.PlateArmor;
+import com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.AntiMagic;
+import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.ChaliceOfBlood;
+import com.shatteredpixel.shatteredpixeldungeon.items.rings.RingOfFuror;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Vampiric;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Greataxe;
 
 public enum HeroClass {
 
@@ -172,16 +178,45 @@ public enum HeroClass {
 	}
 
 	private static void initWarrior( Hero hero ) {
-		(hero.belongings.weapon = new WornShortsword()).identify();
+	// Nivel 15, fuerza acorde al equipo pesado y recálculo de vida máxima
+		hero.lvl = 15;
+		hero.STR = 18;
+		hero.updateHT(true);
+		hero.HP = hero.HT;
+
+		// Arma Tier-5: Gran Hacha +6 Vampírica
+		Greataxe weapon = new Greataxe();
+		weapon.upgrade(6);
+		weapon.enchant(new Vampiric());
+		weapon.identify();
+		hero.belongings.weapon = weapon;
+
+		// Armadura Tier-5: Armadura de Placas +6 Antimagia con el Sello del Guerrero
+		PlateArmor armor = new PlateArmor();
+		armor.upgrade(6);
+		armor.inscribe(new AntiMagic());
+		armor.affixSeal(new BrokenSeal());
+		armor.identify();
+		hero.belongings.armor = armor;
+		Catalog.setSeen(BrokenSeal.class);
+
+		// Anillo de Furor +4 (velocidad de ataque)
+		RingOfFuror ring = new RingOfFuror();
+		ring.upgrade(4);
+		ring.identify();
+		hero.belongings.ring = ring;
+		ring.activate(hero);
+
+		// Cáliz de Sangre +10 (regeneración extrema)
+		ChaliceOfBlood chalice = new ChaliceOfBlood();
+		chalice.upgrade(10);
+		chalice.identify();
+		hero.belongings.artifact = chalice;
+		chalice.activate(hero);
+
 		ThrowingStone stones = new ThrowingStone();
-		stones.identify().collect();
-
+		stones.quantity(3).collect();
 		Dungeon.quickslot.setSlot(0, stones);
-
-		if (hero.belongings.armor != null){
-			hero.belongings.armor.affixSeal(new BrokenSeal());
-			Catalog.setSeen(BrokenSeal.class); //as it's not added to the inventory
-		}
 
 		new PotionOfHealing().identify();
 		new ScrollOfRage().identify();
